@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Residents - Admin - DIGIBARANGAY</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <style>
+    .residents-container {
+      max-width: 1000px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+    }
+    .residents-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
+    .residents-header h1 {
+      font-size: 1.8rem;
+      margin: 0;
+    }
+    .residents-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    .residents-table thead {
+      background: #003d7a;
+      color: white;
+    }
+    .residents-table th, .residents-table td {
+      padding: 1rem;
+      text-align: left;
+      border-bottom: 1px solid #eee;
+    }
+    .residents-table tbody tr:hover {
+      background: #f5f5f5;
+    }
+    .residents-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+    .view-btn {
+      background: #0066cc;
+      color: white;
+      border: none;
+      padding: 0.4rem 0.8rem;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    .view-btn:hover {
+      background: #0052a3;
+    }
+    .loading {
+      text-align: center;
+      padding: 2rem;
+      color: #666;
+    }
+    .error {
+      color: red;
+      padding: 1rem;
+      background: #ffe6e6;
+      border-radius: 4px;
+      margin: 1rem 0;
+    }
+    .empty {
+      text-align: center;
+      padding: 2rem;
+      color: #999;
+    }
+    .back-btn {
+      background: #6c757d;
+      color: white;
+      padding: 0.6rem 1.2rem;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+    .back-btn:hover {
+      background: #5a6268;
+    }
+
+    /* Modal for viewing details */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 1000;
+    }
+    .modal-overlay.open {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal {
+      background: white;
+      padding: 2rem;
+      border-radius: 8px;
+      max-width: 500px;
+      width: 90%;
+      position: relative;
+    }
+    .modal-close {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      cursor: pointer;
+    }
+    .modal h2 {
+      margin: 0 0 1rem 0;
+      color: #003d7a;
+    }
+    .modal-field {
+      margin: 1rem 0;
+    }
+    .modal-field label {
+      font-weight: bold;
+      color: #333;
+      display: block;
+      margin-bottom: 0.3rem;
+    }
+    .modal-field p {
+      margin: 0;
+      color: #666;
+      padding: 0.5rem;
+      background: #f9f9f9;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="residents-container">
+    <div class="residents-header">
+      <h1>Registered Residents</h1>
+      <button class="back-btn" id="backBtn">← Back to Admin</button>
+    </div>
+
+    <div id="loadingMsg" class="loading">Loading residents...</div>
+    <div id="errorMsg" class="error" style="display: none;"></div>
+
+    <table class="residents-table" style="display: none;" id="residentsTable">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Username</th>
+          <th>Email</th>
+          <th>Full Name</th>
+          <th>Age</th>
+          <th>Contact</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="residentsTableBody">
+      </tbody>
+    </table>
+
+    <div id="emptyMsg" class="empty" style="display: none;">
+      No residents registered yet.
+    </div>
+  </div>
+
+  <!-- View Details Modal -->
+  <div id="detailsModal" class="modal-overlay">
+    <div class="modal">
+      <button class="modal-close" id="modalClose">✕</button>
+      <h2>Resident Details</h2>
+      <div id="modalContent"></div>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('backBtn').addEventListener('click', () => {
+      window.location.href = './admin.html';
+    });
+
+    document.getElementById('modalClose').addEventListener('click', () => {
+      document.getElementById('detailsModal').classList.remove('open');
+    });
+
+    document.getElementById('detailsModal').addEventListener('click', (e) => {
+      if(e.target.id === 'detailsModal') {
+        document.getElementById('detailsModal').classList.remove('open');
+      }
+    });
+
+    // Fetch and display residents
+    async function loadResidents() {
+      try {
+        const response = await fetch('http://localhost:8000/api/users');
+        const residents = await response.json();
+
+        document.getElementById('loadingMsg').style.display = 'none';
+
+        if (residents.length === 0) {
+          document.getElementById('emptyMsg').style.display = 'block';
+          return;
+        }
+
+        const tbody = document.getElementById('residentsTableBody');
+        tbody.innerHTML = '';
+
+        residents.forEach(resident => {
+          const row = document.createElement('tr');
+          row.innerHTML = `
+            <td>${resident.id}</td>
+            <td>${resident.username}</td>
+            <td>${resident.email}</td>
+            <td>${resident.fullname}</td>
+            <td>${resident.age}</td>
+            <td>${resident.contact || 'N/A'}</td>
+            <td><button class="view-btn" onclick="viewDetails(${resident.id})">View</button></td>
+          `;
+          tbody.appendChild(row);
+        });
+
+        document.getElementById('residentsTable').style.display = 'table';
+        window.residentsData = residents;
+      } catch (error) {
+        console.error('Error loading residents:', error);
+        document.getElementById('loadingMsg').style.display = 'none';
+        document.getElementById('errorMsg').style.display = 'block';
+        document.getElementById('errorMsg').textContent = 'Error loading residents: ' + error.message;
+      }
+    }
+
+    function viewDetails(id) {
+      const resident = window.residentsData.find(r => r.id === id);
+      if (!resident) return;
+
+      const content = `
+        <div class="modal-field">
+          <label>Username</label>
+          <p>${resident.username}</p>
+        </div>
+        <div class="modal-field">
+          <label>Email</label>
+          <p>${resident.email}</p>
+        </div>
+        <div class="modal-field">
+          <label>Full Name</label>
+          <p>${resident.fullname}</p>
+        </div>
+        <div class="modal-field">
+          <label>Age</label>
+          <p>${resident.age}</p>
+        </div>
+        <div class="modal-field">
+          <label>Contact Number</label>
+          <p>${resident.contact || 'Not provided'}</p>
+        </div>
+        <div class="modal-field">
+          <label>Address</label>
+          <p>${resident.address}</p>
+        </div>
+        <div class="modal-field">
+          <label>Role</label>
+          <p>${resident.role}</p>
+        </div>
+      `;
+
+      document.getElementById('modalContent').innerHTML = content;
+      document.getElementById('detailsModal').classList.add('open');
+    }
+
+    // Load on page load
+    loadResidents();
+  </script>
+</body>
+</html>

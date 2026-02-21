@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Terms & Conditions - DIGIBARANGAY</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <style>
+    .terms article{ margin-bottom:1.2rem; }
+    .terms article h2{ font-size:1rem; margin:0.5rem 0 0.3rem 0; }
+    .terms article p{ font-size:0.95rem; margin:0; color:#555; line-height:1.4; }
+    .terms-form{ margin-top:1.5rem; padding-top:1rem; border-top:1px solid #ddd; }
+    .terms-form label{ display:block; margin:0.4rem 0; font-size:0.95rem; }
+    .terms .form-actions{ margin-top:0.8rem; display:flex; gap:0.5rem; }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./home.html">
+        <img src="./logo_zed.png" alt="DIGIBARANGAY logo" class="brand-logo" />
+        <span class="brand-text">DIGIBARANGAY</span>
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <section class="container terms">
+      <h1>Terms & Conditions</h1>
+
+      <article>
+        <h2>Accurate Information</h2>
+        <p>Users must submit true and correct data. False information may lead to request denial.</p>
+      </article>
+
+      <article>
+        <h2>Request Processing</h2>
+        <p>Requests are processed only when complete and paid. Processing time may vary.</p>
+      </article>
+
+      <article>
+        <h2>Fees and Refunds</h2>
+        <p>Barangay clearance fees are non-refundable once submitted; receipts are transaction proof.</p>
+      </article>
+
+      <article>
+        <h2>Data Privacy</h2>
+        <p>Personal information is kept secure and used only for official purposes, protected under the Data Privacy Act of 2012.</p>
+      </article>
+
+      <article>
+        <h2>Document Claiming</h2>
+        <p>Claiming details: in-person or via authorized representative with proof of identity as required.</p>
+      </article>
+
+      <article>
+        <h2>Service Limitations</h2>
+        <p>The barangay is not liable for technical issues, internet outages, or events beyond control.</p>
+      </article>
+
+      <article>
+        <h2>User Agreement</h2>
+        <p>By continuing with the application, users agree to all terms described here.</p>
+      </article>
+
+      <form id="termsForm" class="terms-form">
+        <label><input type="checkbox" id="agreeTerms" /> I agree to the Terms & Conditions</label>
+        <label><input type="checkbox" id="agreePrivacy" /> I agree to the Data Privacy Notice</label>
+        <div class="form-actions">
+          <button id="acceptBtn" class="btn primary" type="button" disabled>Accept & Continue</button>
+          <a class="btn" href="./register.html">Back</a>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <script>
+    document.addEventListener('DOMContentLoaded',()=>{
+      const a = document.getElementById('agreeTerms');
+      const b = document.getElementById('agreePrivacy');
+      const accept = document.getElementById('acceptBtn');
+      function update(){ accept.disabled = !(a.checked && b.checked); }
+      a.addEventListener('change',update);
+      b.addEventListener('change',update);
+      accept.addEventListener('click',()=>{
+        localStorage.setItem('digibarangay_terms_accepted','1');
+        location.href = './register.html';
+      });
+    });
+  </script>
+</body>
+</html>

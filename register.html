@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Register - DIGIBARANGAY</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./home.html">
+        <img src="./logo_zed.png" alt="DIGIBARANGAY logo" class="brand-logo" />
+        <span class="brand-text">DIGIBARANGAY</span>
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <section class="container form-section">
+      <h1>Create Resident Account</h1>
+      <form id="registerForm" novalidate>
+        <fieldset>
+          <legend>Account Information</legend>
+          <label>Username (required)
+            <input name="username" type="text" required />
+          </label>
+          <label>Email address (required)
+            <input name="email" type="email" required />
+          </label>
+          <label>Password (min 6 characters)
+            <input name="password" type="password" minlength="6" required />
+          </label>
+          <label>Confirm password
+            <input name="passwordConfirm" type="password" minlength="6" required />
+          </label>
+        </fieldset>
+
+        <fieldset>
+          <legend>Personal Information</legend>
+          <label>Full name (required)
+            <input name="fullname" type="text" required />
+          </label>
+          <label>Contact number (optional, 11 digits)
+            <input name="contact" type="tel" pattern="^\d{11}$" placeholder="09123456789" />
+          </label>
+          <label>Age (required)
+            <input name="age" type="number" min="1" required />
+          </label>
+          <label>Complete address (example: House No., Street, Barangay 192)
+            <input name="address" type="text" placeholder="House No., Street, Barangay 192" required />
+          </label>
+        </fieldset>
+
+        <div class="form-actions">
+          <button type="submit" class="btn primary">Register Account</button>
+          <a class="btn" href="./login.html">Back to Login</a>
+        </div>
+
+        <p class="muted">Before registering you must accept the <a href="./terms.html">Terms & Conditions</a>.</p>
+      </form>
+    </section>
+  </main>
+
+  <script>
+    // Connect to Laravel backend
+    const API_ENDPOINT = 'http://localhost:8000/api/auth/register';
+    const DASHBOARD_URL = 'dashboard.html';
+
+    const form = document.getElementById('registerForm');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const data = {
+        username: form.username.value.trim(),
+        email: form.email.value.trim(),
+        password: form.password.value,
+        password_confirmation: form.passwordConfirm.value,
+        fullname: form.fullname.value.trim(),
+        contact: form.contact.value.trim() || null,
+        age: parseInt(form.age.value),
+        address: form.address.value.trim()
+      };
+
+      // Validation
+      if (!data.username || !data.email || !data.password) { 
+        alert('Please fill all required fields.'); 
+        return;
+      }
+      if (data.password.length < 6) { 
+        alert('Password must be at least 6 characters.'); 
+        return;
+      }
+      if (data.password !== data.password_confirmation) { 
+        alert('Passwords do not match.'); 
+        return;
+      }
+
+      try {
+        const res = await fetch(API_ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+
+        const body = await res.json().catch(()=>({}));
+
+        if (res.ok && body.token) {
+          // Store token from Laravel Sanctum
+          localStorage.setItem('authToken', body.token);
+          alert('Registration successful! Redirecting to dashboard...');
+          window.location.href = DASHBOARD_URL;
+        } else {
+          // Show error from backend
+          let msg = 'Registration failed';
+          if (body.message) msg = body.message;
+          else if (body.error) msg = body.error;
+          else if (body.errors) {
+            const keys = Object.keys(body.errors);
+            if (keys.length > 0) msg = body.errors[keys[0]][0];
+          }
+          alert(msg);
+        }
+      } catch (err) {
+        alert('Network error. Make sure backend is running at http://localhost:8000');
+        console.error('Registration error:', err);
+      }
+    });
+  </script>
+</body>
+</html>

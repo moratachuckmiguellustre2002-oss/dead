@@ -1,0 +1,14 @@
+[
+    {
+        "id": 1,
+        "username": "webadmin",
+        "email": "morata.chuckmiguel.lustre2002@gmail.com",
+        "password": "$2y$10$nUysCYY.8rhFcoJSWEDoMegfu\/Q8kPeb2NHAcBK5ITWLoiLktKLZe",
+        "fullname": "chuckmiguel Lustre morata",
+        "contact": "09672243344",
+        "age": 23,
+        "address": "Se\u00f1orita St.",
+        "role": "resident",
+        "token": "c96a44e7e41e8fd5fbc282fa9e5a8cf198f369399a7fd51494bdbb73fcd11859"
+    }
+]
